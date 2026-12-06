@@ -18,5 +18,42 @@ export const PAYMENT_METHODS = ["card", "yape"];
 // Un pedido sin errores devuelve []. Un dato que no es texto (null, número) cuenta como inválido, no revienta.
 // Pista: las pruebas están en src/test/validateOrder.test.js.
 export function validateOrder(order, catalog) {
-  return [];
+  const errors = [];
+  const customer = order?.customer ?? {};
+  const isText = (value) => typeof value === "string";
+
+  if (!isText(customer.name) || customer.name.trim().length < 3) {
+    errors.push({ field: "name", code: "nombre" });
+  }
+  if (!isText(customer.email) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customer.email)) {
+    errors.push({ field: "email", code: "email" });
+  }
+  if (!isText(customer.phone) || !/^9\d{8}$/.test(customer.phone)) {
+    errors.push({ field: "phone", code: "telefono" });
+  }
+  if (!isText(customer.address) || customer.address.trim().length < 5) {
+    errors.push({ field: "address", code: "direccion" });
+  }
+
+  if (!Array.isArray(order?.lines) || order.lines.length === 0) {
+    errors.push({ field: "lines", code: "vacio" });
+  } else {
+    order.lines.forEach((line, index) => {
+      const field = `lines[${index}]`;
+      const product = catalog.find((item) => item.id === line?.productId);
+      if (!product) {
+        errors.push({ field, code: "producto" });
+      } else if (!Number.isInteger(line.qty) || line.qty < 1) {
+        errors.push({ field, code: "cantidad" });
+      } else if (line.qty > product.stock) {
+        errors.push({ field, code: "stock" });
+      }
+    });
+  }
+
+  if (!PAYMENT_METHODS.includes(order?.payment?.method)) {
+    errors.push({ field: "payment", code: "pago" });
+  }
+
+  return errors;
 }
