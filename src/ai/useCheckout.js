@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { orderTotal } from "./orderTotal.js";
 import { validateOrder } from "./validateOrder.js";
 
@@ -13,6 +13,7 @@ export function useCheckout({ lines, catalog, createOrder }) {
   const [submitting, setSubmitting] = useState(false);
   const [order, setOrder] = useState(null);
   const [error, setError] = useState(null);
+  const submittingRef = useRef(false);
 
   const toOrder = () => ({
     customer: { name: form.name, email: form.email, phone: form.phone, address: form.address },
@@ -42,7 +43,8 @@ export function useCheckout({ lines, catalog, createOrder }) {
   };
 
   const submit = async () => {
-    if (step !== "resumen" || submitting) return null;
+    if (step !== "resumen" || submittingRef.current) return null;
+    submittingRef.current = true;
     setSubmitting(true);
     setError(null);
     try {
@@ -54,6 +56,7 @@ export function useCheckout({ lines, catalog, createOrder }) {
       setError(err);
       return null;
     } finally {
+      submittingRef.current = false;
       setSubmitting(false);
     }
   };
