@@ -1,6 +1,6 @@
 # Lab #14 extra: checkout de tienda revisado por pruebas
 
-**Alumno:** Alem  
+**Alumno:** Completar con nombre y apellido  
 **Curso:** Desarrollo de Aplicaciones Empresariales, periodo 2026-2  
 **Repositorio del laboratorio:** `Hellscythe25/dae-s14-tienda-revisada-por-pruebas`  
 **Repositorio de entrega:** `alem248/lab14-extra-desarrollo-de-aplicaciones-empresariales`
@@ -16,7 +16,7 @@ El laboratorio proporcionado es una aplicación React/Vite con un servidor simul
 | Pruebas del equipo | 18 pasan, 80 fallan | 98 pasan, 0 fallan |
 | Pruebas IA | 71 pasan, 27 fallan | 98 pasan, 0 fallan |
 | Compuerta del equipo | — | `aceptar`, código 0; 4/4 pedidos |
-| Compuerta IA | `rechazar`, código 1; 3/4 pedidos | `aceptar`, código 0; 4/4 pedidos |
+| Compuerta IA | `rechazar`, código 1; 1/4 pedidos | `aceptar`, código 0; 4/4 pedidos |
 | Build Vite | — | correcto |
 
 La compuerta IA inicial fallaba por crear pedidos con correo inválido y cantidades no válidas, y por aceptar el precio de un céntimo que enviaba el navegador en lugar del precio de catálogo de S/ 599.00.
