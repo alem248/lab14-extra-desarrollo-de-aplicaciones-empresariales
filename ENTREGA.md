@@ -94,16 +94,25 @@ El test de componente sobre el doble clic puede pasar porque React vuelve a dibu
 
 Se usó Codex en este repositorio. Se aplicó el principio de un módulo por cambio y se aceptó cada corrección cuando su prueba enfocada pasó; los conteos completos después de cada arreglo fueron:
 
-| Pedido a Codex | Cambio aceptado | Pruebas IA después | Decisión y evidencia |
-|---|---|---:|---|
-| Combinar condiciones de búsqueda y categoría | Filtro con AND; `src/ai/filterProducts.js` | 72/98 | Aceptado: `npm run test:ai -- filterProducts`; suite completa: 72 pasan, 26 fallan. |
-| Usar el precio de catálogo | `src/ai/orderTotal.js` | 74/98 | Aceptado: prueba enfocada y suite; 74 pasan, 24 fallan. |
-| Validar líneas, cantidades y stock | `src/ai/validateOrder.js` | 85/98 | Aceptado: prueba enfocada y suite; 85 pasan, 13 fallan. |
-| Revalidar y recalcular al crear | `src/ai/createOrder.js` | 92/98 | Aceptado: prueba enfocada y suite; 92 pasan, 6 fallan. |
-| Conservar formulario entre pasos | `src/ai/useCheckout.js` | 97/98 | Aceptado: se eliminó el reinicio por paso; quedó el fallo del doble envío. |
-| Evitar doble llamada en el mismo instante | `src/ai/useCheckout.js` | 98/98 | Aceptado: guardia `useRef`; pruebas enfocada y completa en verde. |
+| Pedido a Codex | Cambio aceptado | Pruebas IA después | Compuerta antes → después | Revisión aplicada y evidencia |
+|---|---|---:|---|---|
+| Combinar condiciones de búsqueda y categoría | Filtro con AND; `src/ai/filterProducts.js` | 72/98 | 71/98, 1/4 pedidos, código 1 → 72/98, 1/4, código 1 | Prueba de filtros combinados; las cuatro preguntas de servidor/estado/dinero/pago no aplican a este módulo. |
+| Usar el precio de catálogo | `src/ai/orderTotal.js` | 74/98 | 72/98, 1/4 pedidos, código 1 → 74/98, 1/4, código 1 | Preguntas 1 y 3; prueba enfocada y suite completa. |
+| Validar líneas, cantidades y stock | `src/ai/validateOrder.js` | 85/98 | 74/98, 1/4 pedidos, código 1 → 85/98, 1/4, código 1 | Pregunta 1; prueba enfocada y suite completa. |
+| Revalidar y recalcular al crear | `src/ai/createOrder.js` | 92/98 | 85/98, 1/4 pedidos, código 1 → 92/98, 4/4, código 1 | Preguntas 1 y 3; los cuatro pedidos ya respondían bien, aún fallaban pruebas del checkout. |
+| Conservar formulario entre pasos | `src/ai/useCheckout.js` | 97/98 | 92/98, 4/4 pedidos, código 1 → 97/98, 4/4, código 1 | Pregunta 2; quedó únicamente el test del doble envío. |
+| Evitar doble llamada en el mismo instante | `src/ai/useCheckout.js` | 98/98 | 97/98, 4/4 pedidos, código 1 → 98/98, 4/4, código 0 | Pregunta 4; guardia `useRef`, suite y compuerta final en verde. |
 
-La versión IA original se conservó en el commit `b583e43`. El historial contiene commits separados para los cinco módulos del equipo y para cada una de las seis correcciones IA. No se encargó un segundo agente ni se incorporó un diff rechazado; las decisiones se basaron en pruebas y la compuerta. No se realizaron cobros ni pagos reales.
+Cada salida intermedia de la compuerta se verificó repitiéndola sobre el commit histórico correspondiente y luego se restauró `main`. El único estado aceptable fue el final: cero fallos y 4/4 pedidos esperados.
+
+La versión IA original se conservó en el commit `b583e43`. El diff IA inicial de filtros se rechazó con la pregunta de prueba «¿qué pasa si la búsqueda coincide con una categoría distinta?»; Vitest y la compuerta marcaron el defecto. El fragmento rechazado permitía que coincidiera cualquiera de los filtros activos:
+
+```diff
++ const matchesFilters = q !== "" && category !== "all" ? byQuery || byCategory : byQuery && byCategory;
++ return matchesFilters && byPrice;
+```
+
+El historial contiene commits separados para los cinco módulos del equipo y para cada una de las seis correcciones IA. No se encargó un segundo agente. No se realizaron cobros ni pagos reales.
 
 ## Aplicación al servidor de Django
 
