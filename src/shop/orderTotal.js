@@ -13,5 +13,12 @@ export const FREE_SHIPPING_FROM = 20000; // envío gratis desde S/ 200.00, inclu
 // Un productId que no está en el catálogo lanza un Error ("Producto desconocido: 42").
 // Devuelve { subtotal, shipping, total }. Pista: src/test/orderTotal.test.js.
 export function orderTotal(lines, catalog) {
-  return { subtotal: 0, shipping: 0, total: 0 };
+  const subtotal = lines.reduce((sum, line) => {
+    const product = catalog.find((item) => item.id === line.productId);
+    if (!product) throw new Error(`Producto desconocido: ${line.productId}`);
+    return sum + product.price * line.qty;
+  }, 0);
+  const shipping = subtotal === 0 || subtotal >= FREE_SHIPPING_FROM ? 0 : SHIPPING_COST;
+
+  return { subtotal, shipping, total: subtotal + shipping };
 }
