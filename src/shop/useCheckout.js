@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { orderTotal } from "./orderTotal.js";
+import { validateOrder } from "./validateOrder.js";
 
 export const STEPS = ["datos", "pago", "resumen"];
 export const EMPTY_FORM = { name: "", email: "", phone: "", address: "", method: "card" };
@@ -25,18 +27,91 @@ export const EMPTY_FORM = { name: "", email: "", phone: "", address: "", method:
 //
 // Importa validateOrder y orderTotal de "./validateOrder.js" y "./orderTotal.js". Pista: src/test/useCheckout.test.jsx.
 export function useCheckout({ lines, catalog, createOrder }) {
-  const [step] = useState("datos");
+  const [step, setStep] = useState("datos");
+  const [form, setForm] = useState(EMPTY_FORM);
+  const [errors, setErrors] = useState({});
+  const [submitting, setSubmitting] = useState(false);
+  const [order, setOrder] = useState(null);
+  const [error, setError] = useState(null);
+  const submittingRef = useRef(false);
+
+  const setField = (name, value) => {
+    setForm((current) => ({ ...current, [name]: value }));
+  };
+
+  const next = () => {
+    if (!STEPS.includes(step)) return false;
+    const payload = {
+      customer: { name: form.name, email: form.email, phone: form.phone, address: form.address },
+      lines,
+      payment: { method: form.method },
+    };
+    const relevantFields = step === "datos"
+      ? new Set(["name", "email", "phone", "address"])
+      : new Set(["payment"]);
+    const fieldErrors = validateOrder(payload, catalog)
+      .filter((item) => relevantFields.has(item.field))
+      .reduce((result, item) => ({ ...result, [item.field]: item.code }), {});
+
+    setErrors(fieldErrors);
+    if (Object.keys(fieldErrors).length) return false;
+
+    setStep(STEPS[STEPS.indexOf(step) + 1]);
+    return true;
+  };
+
+  const back = () => {
+    const index = STEPS.indexOf(step);
+    if (index > 0) setStep(STEPS[index - 1]);
+    setErrors({});
+  };
+
+  const submit = async () => {
+    if (step !== "resumen" || submittingRef.current) return null;
+    submittingRef.current = true;
+    setSubmitting(true);
+    setError(null);
+    try {
+      const payload = {
+        customer: { name: form.name, email: form.email, phone: form.phone, address: form.address },
+        lines: lines.map(({ productId, qty, price }) => ({ productId, qty, price })),
+        payment: { method: form.method },
+        total: orderTotal(lines, catalog).total,
+      };
+      const created = await createOrder(payload);
+      setOrder(created);
+      setStep("confirmado");
+      return created;
+    } catch (submissionError) {
+      setError(submissionError);
+      return null;
+    } finally {
+      submittingRef.current = false;
+      setSubmitting(false);
+    }
+  };
+
+  const reset = () => {
+    setStep("datos");
+    setForm(EMPTY_FORM);
+    setErrors({});
+    setSubmitting(false);
+    submittingRef.current = false;
+    setOrder(null);
+    setError(null);
+  };
+
   return {
     step,
-    form: EMPTY_FORM,
-    errors: {},
-    submitting: false,
-    order: null,
-    error: null,
-    setField: () => {},
-    next: () => false,
-    back: () => {},
-    submit: async () => null,
-    reset: () => {},
+    form,
+    errors,
+    submitting,
+    order,
+    error,
+    setField,
+    next,
+    back,
+    submit,
+    reset,
   };
 }
